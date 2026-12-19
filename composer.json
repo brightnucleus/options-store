@@ -11,6 +11,7 @@
     }
   ],
   "require": {
+    "php": ">=8.0",
     "brightnucleus/exceptions": ">=0.2",
     "doctrine/collections": "^1.4",
     "brightnucleus/values": ">=0.2",
@@ -18,7 +19,7 @@
     "brightnucleus/keys": ">=0.1"
   },
   "require-dev": {
-    "phpunit/phpunit": "~6"
+    "phpunit/phpunit": "^9.6"
   },
   "autoload": {
     "psr-4": {
@@ -29,5 +30,9 @@
     "psr-4": {
       "BrightNucleus\\OptionsStore\\Test\\": "tests/"
     }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "check": "@test"
   }
 }

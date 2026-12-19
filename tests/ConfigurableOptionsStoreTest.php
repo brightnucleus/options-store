@@ -11,10 +11,13 @@
  * @copyright 2017 Alain Schlesser, Bright Nucleus
  */
 
-namespace BrightNucleus\OptionsStore;
+namespace BrightNucleus\OptionsStore\Test;
 
 use PHPUnit\Framework\TestCase;
 use BrightNucleus\Config\ConfigFactory;
+use BrightNucleus\OptionsStore\ConfigurableOptionsStore;
+use BrightNucleus\OptionsStore\Option;
+use BrightNucleus\OptionsStore\OptionsStore;
 use BrightNucleus\OptionsStore\OptionRepository\IdentityMap;
 use BrightNucleus\OptionsStore\OptionRepository\VolatileOptionRepository;
 use BrightNucleus\OptionsStore\Test\TestClasses\UserEmailOption;
@@ -35,7 +38,7 @@ class ConfigurableOptionsStoreTest extends TestCase
      *
      * @since 0.1.4
      */
-    public function setUp()
+    public function setUp(): void
     {
         IdentityMap::getInstance()->purge();
     }

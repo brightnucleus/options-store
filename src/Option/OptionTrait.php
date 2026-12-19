@@ -83,7 +83,7 @@ trait OptionTrait
     public function setValue($value, $persist = true)
     {
         if ($this->isEmpty($value) && ! $this->flags & Value::CAN_BE_EMPTY) {
-            throw FailedToValidate::fromValue($value, $this);
+            throw FailedToValidate::fromValueForClass($value, static::class);
         }
 
         if (! $this->isEmpty($value)) {
@@ -91,7 +91,7 @@ trait OptionTrait
         }
 
         if (null === $value) {
-            throw FailedToValidate::fromValue($value, $this);
+            throw FailedToValidate::fromValueForClass($value, static::class);
         }
 
         $this->value = $value;

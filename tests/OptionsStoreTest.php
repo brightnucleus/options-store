@@ -11,9 +11,12 @@
  * @copyright 2017 Alain Schlesser, Bright Nucleus
  */
 
-namespace BrightNucleus\OptionsStore;
+namespace BrightNucleus\OptionsStore\Test;
 
 use PHPUnit\Framework\TestCase;
+use BrightNucleus\OptionsStore\Option;
+use BrightNucleus\OptionsStore\OptionCollection;
+use BrightNucleus\OptionsStore\OptionsStore;
 use BrightNucleus\OptionsStore\OptionRepository\IdentityMap;
 use BrightNucleus\OptionsStore\OptionRepository\VolatileOptionRepository;
 
@@ -41,7 +44,7 @@ class OptionsStoreTest extends TestCase
      *
      * @since 0.1.0
      */
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 

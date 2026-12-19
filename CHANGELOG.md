@@ -2,6 +2,14 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+### Changed
+- The proposed experimental 0.2.0 release requires PHP 8.0 or later. Keep 0.1.x on PHP 7.4.
+
+### Fixed
+- Restore stored decimal strings to integer options without changing the saved bytes or accepting arbitrary string input.
+- Throw the Values validation exception for invalid empty or null assignments. Preserve optional validation messages on PHP 8.4+.
+
 ## [0.1.12] - 2017-07-05
 ### Changed
 - Updated dependencies.

@@ -30,7 +30,7 @@ trait ValidationErrorTrait
      *
      * @since 0.1.1
      *
-     * @var string
+     * @var Option
      */
     private $option;
 
@@ -51,7 +51,7 @@ trait ValidationErrorTrait
      * @param Option      $option  Option that was not valid.
      * @param string|null $message Optional. Message describing the requirement.
      */
-    public function __construct(Option $option, string $message = null)
+    public function __construct(Option $option, ?string $message = null)
     {
         $this->option  = $option;
         $this->message = $message ?? $this->getDefaultMessage();
@@ -62,7 +62,7 @@ trait ValidationErrorTrait
      *
      * @since 0.1.1
      *
-     * @return string Option that was not valid.
+     * @return Option Option that was not valid.
      */
     public function getOption()
     {

@@ -16,6 +16,7 @@ namespace BrightNucleus\OptionsStore\OptionRepository;
 use BrightNucleus\OptionsStore\Exception\InvalidOption;
 use BrightNucleus\OptionsStore\Exception\UnknownOptionKey;
 use BrightNucleus\OptionsStore\Option;
+use BrightNucleus\OptionsStore\Option\IntegerOption;
 use BrightNucleus\OptionsStore\OptionCollection;
 use BrightNucleus\OptionsStore\OptionRepository;
 
@@ -138,11 +139,15 @@ abstract class AbstractOptionRepository implements OptionRepository
             $this->values[$key] = $this->readOption($key, $this->schema[$key]->getValue() ?? null);
         }
 
-        // Keep the value of the option up-to-date with latest changes.
-        if (isset($this->values[$key])
-            && $option->getValue() !== $this->values[$key]
-        ) {
-            $option->setValue($this->values[$key], $persist = false);
+        // IntegerValue::sanitize() stores decimal strings. Restore only lossless
+        // conversions and keep the original representation for the next write.
+        $value = $this->values[$key];
+        if ($option instanceof IntegerOption && is_string($value) && (string) (int) $value === $value) {
+            $value = (int) $value;
+        }
+
+        if (null !== $value && $option->getValue() !== $value) {
+            $option->setValue($value, false);
         }
 
         return $option;
