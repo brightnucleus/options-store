@@ -117,6 +117,95 @@ final class PersistenceTest extends TestCase
         self::assertSame(['one' => 'pending'], $first->stored);
     }
 
+    public function testRetainedOptionRetriesOnlyInItsOwnRepository(): void
+    {
+        $first = new RecordingRepository([new IntegerOption('count', 1)]);
+        $option = $first->find('count');
+        $second = new RecordingRepository([new IntegerOption('count', 2)]);
+        $first->writable = false;
+
+        self::assertSame($option, $option->setValue(-42));
+        self::assertSame(0, $second->attempts);
+        self::assertFalse($first->persist());
+        self::assertSame(-42, $first->find('count')->getValue());
+        self::assertSame(2, $second->find('count')->getValue());
+
+        $first->writable = true;
+        self::assertTrue($first->persist());
+        self::assertSame(['count' => '-42'], $first->stored);
+        self::assertSame([], $second->stored);
+    }
+
+    public function testAggregateUsesFirstMatchingSchemaEvenWhenAnotherRepositoryHasTheSameKey(): void
+    {
+        $first = new RecordingRepository([new IntegerOption('item', 1)]);
+        $second = new RecordingRepository([new StringOption('item', 'other')]);
+        $store = new OptionsStore(new AggregateOptionRepository([$first, $second]));
+
+        self::assertSame($first->find('item'), $store->set('item', 23));
+        self::assertSame(['item' => '23'], $first->stored);
+        self::assertSame(0, $second->attempts);
+        self::assertSame([$first->find('item'), $second->find('item')], $store->getAll()->getValues());
+        self::assertSame(23, $store->get('item')->getValue());
+        self::assertSame('other', $second->find('item')->getValue());
+        self::assertSame($second, IdentityMap::getInstance()->getRepository('item'));
+    }
+
+    public function testReusingASchemaAndPurgingTheMapKeepRepositoriesIndependent(): void
+    {
+        $schema = [new IntegerOption('count', 1)];
+        $first = new RecordingRepository($schema);
+        $second = new RecordingRepository($schema);
+        $first->stored['count'] = '5';
+        $second->stored['count'] = '9';
+
+        $retained = $first->find('count');
+        self::assertNotSame($retained, $second->find('count'));
+        self::assertSame(5, $retained->getValue());
+        IdentityMap::getInstance()->purge();
+        self::assertFalse(IdentityMap::getInstance()->has('count'));
+        $second->find('count')->setValue(12);
+        $restored = $first->find('count');
+        self::assertNotSame($retained, $restored);
+        self::assertSame($restored, $first->find('count'));
+        self::assertSame(5, $restored->getValue());
+        $restored->setValue(13);
+        self::assertSame(['count' => '13'], $first->stored);
+        self::assertSame(['count' => '12'], $second->stored);
+    }
+
+    /** @dataProvider invalidatedOwners */
+    public function testExpiredOrPurgedOptionsCannotWriteToANewStore(bool $purge): void
+    {
+        $first = new RecordingRepository([new IntegerOption('count', 1)]);
+        $option = $first->find('count');
+        if ($purge) {
+            IdentityMap::getInstance()->purge();
+        }
+        $second = new RecordingRepository([new IntegerOption('count', 2)]);
+        unset($first);
+
+        try {
+            $option->setValue(3);
+            self::fail('A detached option updated the replacement repository.');
+        } catch (UnknownOptionKey $error) {
+            self::assertSame(0, $second->attempts);
+        }
+    }
+
+    public static function invalidatedOwners(): array
+    {
+        return ['expired' => [false], 'purged' => [true]];
+    }
+
+    public function testAnUnregisteredOptionRetainsTheOriginalKeyLookup(): void
+    {
+        $repository = new RecordingRepository([new IntegerOption('count', 1)]);
+        $option = new IntegerOption('count', 2);
+        $option->setValue(3);
+        self::assertSame(['count' => '3'], $repository->stored);
+    }
+
     public function testUnknownKeyCannotBeReadOrSaved(): void
     {
         $aggregate = new AggregateOptionRepository([new VolatileOptionRepository()]);

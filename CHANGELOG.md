@@ -5,8 +5,10 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 ## Unreleased
 ### Changed
 - The proposed experimental 0.2.0 release requires PHP 8.0 or later. Keep 0.1.x on PHP 7.4.
+- Fetch options again after clearing the identity map. Saving a previously registered option after a purge or loss of its repository raises `UnknownOptionKey` instead of writing to a replacement store.
 
 ### Fixed
+- Keep reads, immediate writes and retries in the original repository when stores share a key, including WordPress stores with different prefixes.
 - Restore stored decimal strings to integer options without changing the saved bytes or accepting arbitrary string input.
 - Throw the Values validation exception for invalid empty or null assignments. Preserve optional validation messages on PHP 8.4+.
 

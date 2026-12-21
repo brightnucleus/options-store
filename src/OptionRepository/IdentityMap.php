@@ -20,8 +20,8 @@ use BrightNucleus\OptionsStore\OptionRepository;
 /**
  * Class IdentityMap.
  *
- * The Identity Map contains a map of all instantiated objects, so that only one single instance of each option can
- * ever be circulating. This avoids having one consumer update a value and another one then using the old, stale value.
+ * Each repository shares one instance of each option with its consumers.
+ * Lookups by key alone retain the most recent registration.
  *
  * @since   0.1.0
  *
@@ -143,8 +143,7 @@ final class IdentityMap
      */
     public function purge()
     {
-        foreach ($this->map as $key => $value) {
-            unset($this->map[$key]);
-        }
+        OptionOwners::purge($this);
+        $this->map = [];
     }
 }

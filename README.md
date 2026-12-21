@@ -36,6 +36,19 @@ remains a string. Only lossless conversions in the PHP integer range qualify.
 Keep passing integers to the public setter and retain the existing empty-value
 flag when allowing zero. Other option types keep their own validation rules.
 
+When multiple repositories use the same key, fetch the option from its store
+and keep that store alive while editing. An aggregate looks up the first
+matching repository. Direct identity map lookups and standalone options
+still use the last registration for that key. After `IdentityMap::purge()`,
+fetch a fresh option before writing. A stale option can raise
+`UnknownOptionKey`. Check the store's `persist()` result for write failures
+and retry on that store.
+
+On WordPress, upgrade all bundled copies together or isolate their namespaces.
+If another plugin loads the old repository or option trait first, writes can
+still reach the wrong prefix. Check both prefixes for earlier misdirected
+writes before switching versions. The upgrade cannot identify those records.
+
 ## Basic Usage
 
 > TODO

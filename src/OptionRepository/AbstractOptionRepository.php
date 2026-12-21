@@ -87,7 +87,7 @@ abstract class AbstractOptionRepository implements OptionRepository
                 throw InvalidOption::fromOption($option);
             }
 
-            $option = $this->identityMap->put($option, $this);
+            $option = OptionOwners::register($this->identityMap, $option, $this);
 
             $this->schema[$option->getKey()] = $option;
         }
@@ -124,14 +124,12 @@ abstract class AbstractOptionRepository implements OptionRepository
             throw UnknownOptionKey::fromKey($key);
         }
 
-        // If we already had instantiated the option, we need to make sure to use the same reference, to keep all
-        // consumers in sync.
-        if (! $this->identityMap->has($key)) {
-            // We don't have an instance in our identity map yet, so we clone one from our schema.
-            $option = clone $this->schema[$key];
-            $this->identityMap->put($option, $this);
+        // Another repository may have registered the same key. Rebind only after a purge.
+        $option = $this->schema[$key];
+        if (! OptionOwners::isRegistered($this->identityMap, $option, $this)) {
+            $option = OptionOwners::register($this->identityMap, clone $option, $this);
+            $this->schema[$key] = $option;
         }
-        $option = $this->identityMap->getOption($key);
 
         // Retrieve the value from persistence, while falling back to the default value if no persisted one was found.
         // Then, cache the value so that we only hit the persistent storage once.

@@ -15,6 +15,7 @@ namespace BrightNucleus\OptionsStore\Option;
 
 use BrightNucleus\OptionsStore\Option;
 use BrightNucleus\OptionsStore\OptionRepository\IdentityMap;
+use BrightNucleus\OptionsStore\OptionRepository\OptionOwners;
 use BrightNucleus\Values\Exception\FailedToValidate;
 use BrightNucleus\Values\Value;
 
@@ -100,7 +101,7 @@ trait OptionTrait
             return $this;
         }
 
-        $repository  = IdentityMap::getInstance()->getRepository($this->key);
+        $repository = OptionOwners::repositoryFor(IdentityMap::getInstance(), $this);
         $repository->save($this);
 
         return $this;
